@@ -7,6 +7,8 @@ namespace DotnetProjectKit;
 
 public sealed class ApplicationInfoResolver
 {
+    private const string SdkDefaultPackageDescription = "Package Description";
+
     private readonly IProjectMetadataReader metadataReader;
     private readonly ProjectAssetResolver assetResolver;
 
@@ -94,6 +96,7 @@ public sealed class ApplicationInfoResolver
             Company = ResolveOptional(overrides.Company, settings.Company, metadata.Get("Company")),
             Copyright = OptionalMsbuild(metadata, "Copyright"),
             PackageId = ResolveOptional(overrides.PackageId, settings.PackageId, metadata.Get("PackageId")),
+            ApplicationId = OptionalMsbuild(metadata, "ApplicationId"),
             PackageLicenseExpression = ResolveOptional(overrides.License, settings.License, metadata.Get("PackageLicenseExpression")),
             PackageProjectUrl = ResolveOptional(overrides.Url, settings.Url, metadata.Get("PackageProjectUrl")),
             RepositoryUrl = OptionalMsbuild(metadata, "RepositoryUrl"),
@@ -242,7 +245,15 @@ public sealed class ApplicationInfoResolver
         return ResolveOptional(
             overrides.Description,
             settings.Description,
-            FirstNonBlank(metadata.Get("Description"), metadata.Get("PackageDescription")));
+            FirstNonBlank(metadata.Get("Description"), WithoutSdkDefault(metadata.Get("PackageDescription"))));
+    }
+
+    // The NuGet pack targets set PackageDescription to "Package Description" when the project has no description
+    private static string? WithoutSdkDefault(string? packageDescription)
+    {
+        return string.Equals(packageDescription, SdkDefaultPackageDescription, StringComparison.Ordinal)
+            ? null
+            : packageDescription;
     }
 
     private static string? FirstNonBlank(params string?[] values)
