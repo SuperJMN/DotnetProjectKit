@@ -21,6 +21,7 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
         "PackageLicenseExpression",
         "PackageProjectUrl",
         "PackageId",
+        "ApplicationId",
         "Version",
         "RepositoryUrl",
         "AssemblyName",

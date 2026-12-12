@@ -141,6 +141,38 @@ public sealed class ApplicationInfoResolverTests : IDisposable
     }
 
     [Fact]
+    public void Resolve_IgnoresTheSdkDefaultPackageDescription()
+    {
+        var projectPath = WriteProject("Sample.Desktop.csproj");
+        var metadata = ProjectMetadata.FromValues(new Dictionary<string, string>
+        {
+            ["PackageDescription"] = "Package Description"
+        });
+        var resolver = new ApplicationInfoResolver(new StubMetadataReader(metadata));
+
+        var result = resolver.Resolve(projectPath, logger: Logger.None);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : "");
+        result.Value.Description.Should().BeNull();
+    }
+
+    [Fact]
+    public void Resolve_ExposesTheApplicationId()
+    {
+        var projectPath = WriteProject("Sample.Desktop.csproj");
+        var metadata = ProjectMetadata.FromValues(new Dictionary<string, string>
+        {
+            ["ApplicationId"] = "io.github.example.sample"
+        });
+        var resolver = new ApplicationInfoResolver(new StubMetadataReader(metadata));
+
+        var result = resolver.Resolve(projectPath, logger: Logger.None);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : "");
+        result.Value.ApplicationId.Should().Be(new ResolvedValue<string>("io.github.example.sample", ApplicationInfoSource.Msbuild));
+    }
+
+    [Fact]
     public void Resolve_ExposesIconAndLogoSeparately()
     {
         var projectPath = WriteProject("Sample.Desktop.csproj");

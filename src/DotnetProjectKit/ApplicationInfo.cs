@@ -15,6 +15,8 @@ public sealed record ApplicationInfo
     public ResolvedValue<string>? Company { get; init; }
     public ResolvedValue<string>? Copyright { get; init; }
     public ResolvedValue<string>? PackageId { get; init; }
+    // Reverse-DNS application identifier (the ApplicationId MSBuild property used by .NET MAUI and Android)
+    public ResolvedValue<string>? ApplicationId { get; init; }
     public ResolvedValue<string>? PackageLicenseExpression { get; init; }
     public ResolvedValue<string>? PackageProjectUrl { get; init; }
     public ResolvedValue<string>? RepositoryUrl { get; init; }
