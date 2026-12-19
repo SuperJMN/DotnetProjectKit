@@ -20,6 +20,7 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
         "Copyright",
         "PackageLicenseExpression",
         "PackageProjectUrl",
+        "AppStreamScreenshots",
         "PackageId",
         "ApplicationId",
         "Version",
@@ -38,7 +39,11 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
 
     private readonly IMsbuildPropertyReader msbuildReader;
 
-    public ProjectMetadataReader() : this(new DotnetMsbuildPropertyReader())
+    public ProjectMetadataReader() : this(new DotnetMsbuildPropertyReader(null))
+    {
+    }
+
+    internal ProjectMetadataReader(string? targetFramework) : this(new DotnetMsbuildPropertyReader(targetFramework))
     {
     }
 
@@ -107,7 +112,7 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
             ?.Trim();
     }
 
-    private sealed class DotnetMsbuildPropertyReader : IMsbuildPropertyReader
+    private sealed class DotnetMsbuildPropertyReader(string? targetFramework) : IMsbuildPropertyReader
     {
         public Result<IReadOnlyDictionary<string, string>> Read(FileInfo projectFile, IReadOnlyCollection<string> properties, ILogger logger)
         {
@@ -130,7 +135,7 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
                 ex => ex.Message);
         }
 
-        private static Process StartProcess(FileInfo projectFile, IReadOnlyCollection<string> properties)
+        private Process StartProcess(FileInfo projectFile, IReadOnlyCollection<string> properties)
         {
             var process = new Process
             {
@@ -148,6 +153,10 @@ public sealed class ProjectMetadataReader : IProjectMetadataReader
             process.StartInfo.ArgumentList.Add(projectFile.FullName);
             process.StartInfo.ArgumentList.Add("-nologo");
             process.StartInfo.ArgumentList.Add("-v:q");
+            if (!string.IsNullOrWhiteSpace(targetFramework))
+            {
+                process.StartInfo.ArgumentList.Add($"-p:TargetFramework={targetFramework}");
+            }
             process.StartInfo.ArgumentList.Add($"-getProperty:{string.Join(";", properties)}");
 
             if (!process.Start())
