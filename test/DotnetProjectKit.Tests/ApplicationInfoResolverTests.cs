@@ -22,6 +22,33 @@ public sealed class ApplicationInfoResolverTests : IDisposable
     }
 
     [Theory]
+    [InlineData(null, "Default", null)]
+    [InlineData("net9.0", "Default", null)]
+    [InlineData("net10.0", "Specific", "https://example.org/a.png;https://example.org/b.png")]
+    public void Resolve_EvaluatesConditionalMetadataForTheSelectedFramework(string? framework, string assembly, string? screenshots)
+    {
+        var path = Path.Combine(tempDir, "Sample.csproj");
+        File.WriteAllText(path, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+                <AssemblyName>Default</AssemblyName>
+              </PropertyGroup>
+              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                <AssemblyName>Specific</AssemblyName>
+                <AppStreamScreenshots>https://example.org/a.png;https://example.org/b.png</AppStreamScreenshots>
+              </PropertyGroup>
+            </Project>
+            """);
+
+        var info = new ApplicationInfoResolver(framework).Resolve(path).Value;
+
+        info.ExecutableName.Value.Should().Be(assembly);
+        (info.AppStreamScreenshots?.Value).Should().Be(screenshots);
+        (info.TargetFramework?.Value).Should().Be(framework);
+    }
+
+    [Theory]
     [InlineData("Sample.Desktop")]
     [InlineData("Sample-desktop")]
     [InlineData("Sample_desktop")]

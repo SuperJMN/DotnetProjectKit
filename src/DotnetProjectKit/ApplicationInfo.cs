@@ -19,6 +19,7 @@ public sealed record ApplicationInfo
     public ResolvedValue<string>? ApplicationId { get; init; }
     public ResolvedValue<string>? PackageLicenseExpression { get; init; }
     public ResolvedValue<string>? PackageProjectUrl { get; init; }
+    public ResolvedValue<string>? AppStreamScreenshots { get; init; }
     public ResolvedValue<string>? RepositoryUrl { get; init; }
     public ResolvedValue<string>? AssemblyTitle { get; init; }
     public ResolvedValue<string>? OutputType { get; init; }

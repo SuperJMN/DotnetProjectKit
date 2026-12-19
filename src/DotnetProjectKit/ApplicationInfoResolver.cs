@@ -16,6 +16,10 @@ public sealed class ApplicationInfoResolver
     {
     }
 
+    public ApplicationInfoResolver(string? targetFramework) : this(new ProjectMetadataReader(targetFramework))
+    {
+    }
+
     internal ApplicationInfoResolver(IProjectMetadataReader metadataReader, ProjectAssetResolver? assetResolver = null)
     {
         this.metadataReader = metadataReader;
@@ -99,6 +103,7 @@ public sealed class ApplicationInfoResolver
             ApplicationId = OptionalMsbuild(metadata, "ApplicationId"),
             PackageLicenseExpression = ResolveOptional(overrides.License, settings.License, metadata.Get("PackageLicenseExpression")),
             PackageProjectUrl = ResolveOptional(overrides.Url, settings.Url, metadata.Get("PackageProjectUrl")),
+            AppStreamScreenshots = OptionalMsbuild(metadata, "AppStreamScreenshots"),
             RepositoryUrl = OptionalMsbuild(metadata, "RepositoryUrl"),
             AssemblyTitle = OptionalMsbuild(metadata, "AssemblyTitle"),
             OutputType = OptionalMsbuild(metadata, "OutputType"),
